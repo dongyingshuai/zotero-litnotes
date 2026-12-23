@@ -1,0 +1,94 @@
+:root {
+	color-scheme: light dark;
+	--bg: #fff; --side: #f5f5f5; --line: #e3e3e3; --text: #1f1f1f; --dim: #757575;
+	--hover: rgba(0,0,0,.035); --pick: #e4ecfb; --accent: #4072e5; --head: #fafafa; --row: #f6f6f6;
+	font: message-box;
+	font-size: 13px;
+}
+@media (prefers-color-scheme: dark) {
+	:root {
+		--bg: #1e1e1e; --side: #272727; --line: #3a3a3a; --text: #e6e6e6; --dim: #9b9b9b;
+		--hover: rgba(255,255,255,.045); --pick: #2b3a57; --accent: #6b97f5; --head: #252525; --row: #272727;
+	}
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { height: 100%; margin: 0; }
+body { display: flex; background: var(--bg); color: var(--text); line-height: 1.5; user-select: none; overflow: hidden; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { border: 0; background: none; padding: 0; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: -1px; }
+
+#side { flex: none; width: 230px; background: var(--side); border-inline-end: 1px solid var(--line); padding: 10px 8px; overflow-y: auto; }
+#library { width: 100%; margin-bottom: 8px; }
+.side-item { display: flex; align-items: center; gap: 6px; width: 100%; height: 28px; padding: 0 8px; border-radius: 5px; text-align: start; cursor: default; }
+.side-item:hover { background: var(--hover); }
+.side-item.on { background: var(--pick); }
+.side-item .name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.side-item .n { color: var(--dim); font-variant-numeric: tabular-nums; }
+.side-head { margin: 14px 0 4px; padding: 3px 8px; color: var(--dim); border-radius: 5px; }
+.folder .twisty, .folder .more, .icon { flex: none; -moz-context-properties: fill; fill: currentColor; background: center no-repeat; }
+.folder .twisty { width: 14px; height: 20px; margin-inline-end: -4px; color: var(--dim); background-image: url("chrome://litnotes/content/twisty.svg"); }
+.folder .twisty.open { transform: rotate(90deg); }
+.folder .twisty.none { visibility: hidden; }
+.icon { width: 16px; height: 16px; color: var(--accent); background-image: url("chrome://litnotes/content/folder16.svg"); }
+.folder .more { display: none; width: 22px; height: 22px; margin-inline-end: -4px; border-radius: 5px; color: var(--dim); }
+.folder .more:hover { background: var(--hover); color: var(--text); }
+.folder:hover .more, .folder .more:focus-visible { display: block; }
+.folder:hover .more ~ .n, .folder:hover .n { display: none; }
+.folder input { flex: 1; min-width: 0; height: 24px; border: 1px solid var(--accent); border-radius: 4px; background: var(--bg); padding: 0 6px; outline: none; }
+.drop { background: var(--pick) !important; box-shadow: inset 0 0 0 2px var(--accent); }
+#new-cat { width: 100%; height: 28px; padding: 0 8px; border-radius: 5px; color: var(--dim); text-align: start; }
+#new-cat:hover { background: var(--hover); color: var(--text); }
+#drag-label { position: fixed; top: -100px; left: 0; max-width: 260px; padding: 4px 10px; border-radius: 6px; background: var(--accent); color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+#bar { flex: none; display: flex; align-items: center; gap: 14px; padding: 9px 14px; border-bottom: 1px solid var(--line); }
+#search, #pop-input { border: 1px solid var(--line); border-radius: 6px; background: var(--bg); padding: 4px 9px; }
+#search { width: 280px; }
+#count { color: var(--dim); font-variant-numeric: tabular-nums; }
+#picked { margin-inline-start: auto; display: flex; gap: 12px; align-items: center; }
+#picked button { color: var(--accent); }
+#picked button:hover { text-decoration: underline; }
+
+#scroll { flex: 1; overflow: auto; scrollbar-gutter: stable; }
+.row { display: grid; grid-template-columns: var(--cols); min-width: min-content; border-bottom: 1px solid var(--line); }
+#head { position: sticky; top: 0; z-index: 2; background: var(--head); color: var(--dim); }
+#head > div { position: relative; padding: 5px 10px; border-inline-end: 1px solid var(--line); white-space: nowrap; overflow: hidden; }
+#head > .sortable:hover { color: var(--text); }
+#head .grip { position: absolute; inset-inline-end: 0; top: 0; bottom: 0; width: 7px; cursor: col-resize; }
+#head .grip:hover { background: var(--accent); opacity: .4; }
+#rows .row { content-visibility: auto; contain-intrinsic-size: auto 42px; }
+#rows .row:hover { background: var(--row); }
+#rows .row.on { background: var(--pick); }
+.cell { padding: 7px 10px; border-inline-end: 1px solid var(--line); min-width: 0; overflow-wrap: anywhere; }
+.num { color: var(--dim); text-align: center; padding-inline: 2px; font-variant-numeric: tabular-nums; cursor: default; }
+.title .t { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+.title { display: flex; gap: 8px; align-items: flex-start; }
+.title .t { flex: 1; min-width: 0; cursor: pointer; }
+.title .t:hover { text-decoration: underline; }
+.title .open { flex: none; width: 22px; height: 22px; margin: -1px -4px 0 0; border-radius: 5px; color: var(--dim); background: url("chrome://litnotes/content/file16.svg") center no-repeat; -moz-context-properties: fill; fill: currentColor; }
+.title .open:hover { color: var(--accent); background-color: var(--hover); }
+.note { cursor: text; white-space: pre-wrap; padding: 0; position: relative; }
+.note .show { padding: 7px 10px; min-height: 100%; }
+.note .show:empty::before { content: "写备注…"; color: var(--dim); opacity: 0; }
+.row:hover .show:empty::before { opacity: .8; }
+.note textarea { display: block; width: 100%; height: 100%; min-height: 100%; border: 0; margin: 0; padding: 7px 10px; resize: none; overflow: hidden; background: var(--bg); line-height: 1.5; outline: 2px solid var(--accent); outline-offset: -2px; }
+.cat { cursor: pointer; }
+.cat:hover { color: var(--accent); }
+.author, .year, .journal { color: var(--dim); }
+#empty { text-align: center; color: var(--dim); margin: 60px 20px; }
+#hint { flex: none; padding: 5px 14px; border-top: 1px solid var(--line); color: var(--dim); font-size: .92em; }
+
+#pop { position: fixed; z-index: 10; width: 250px; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 6px 22px rgba(0,0,0,.18); padding: 8px; }
+#pop-input { width: 100%; }
+#pop-list { max-height: 260px; overflow-y: auto; margin-top: 6px; }
+#pop-list label, #pop-list button { display: flex; gap: 8px; align-items: center; width: 100%; padding: 4px 6px; border-radius: 5px; text-align: start; }
+#pop-list label:hover, #pop-list button:hover { background: var(--hover); }
+#pop-list input { margin: 0; flex: none; accent-color: var(--accent); }
+#pop-list button { color: var(--accent); }
+#pop-list p { margin: 6px; color: var(--dim); }
+#menu { position: fixed; z-index: 11; min-width: 150px; max-width: 280px; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 6px 22px rgba(0,0,0,.18); padding: 5px; }
+#menu button { display: block; width: 100%; padding: 4px 10px; border-radius: 5px; text-align: start; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#menu button:hover, #menu button:focus-visible { background: var(--accent); color: #fff; outline: none; }
+#menu hr { border: 0; border-top: 1px solid var(--line); margin: 5px 6px; }

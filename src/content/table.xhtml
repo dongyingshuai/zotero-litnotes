@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="zh-CN">
+<head>
+	<meta charset="utf-8"/>
+	<title>文献备注表</title>
+	<link rel="stylesheet" id="css"/>
+	<script src="chrome://litnotes/content/table.js"></script>
+</head>
+<body>
+	<nav id="side">
+		<select id="library" aria-label="文库"></select>
+		<div id="views"></div>
+		<div class="side-head" id="folders-head">文件夹</div>
+		<div id="cats" role="tree" aria-label="文件夹"></div>
+		<button id="new-cat">+ 新建文件夹</button>
+	</nav>
+	<main>
+		<header id="bar">
+			<input id="search" type="text" placeholder="搜索标题、备注、作者、期刊" spellcheck="false"/>
+			<span id="count"></span>
+			<span id="picked" hidden="hidden"><span id="picked-n"></span><button id="picked-cat">放进文件夹</button><button id="picked-clear">取消选择</button></span>
+		</header>
+		<div id="scroll">
+			<div id="head" class="row"></div>
+			<div id="rows"></div>
+			<p id="empty" hidden="hidden"></p>
+		</div>
+		<footer id="hint">点备注格直接写，自动保存</footer>
+	</main>
+	<div id="pop" hidden="hidden">
+		<input id="pop-input" type="text" placeholder="查找或新建文件夹" spellcheck="false"/>
+		<div id="pop-list"></div>
+	</div>
+	<div id="menu" role="menu" hidden="hidden"></div>
+	<div id="drag-label"></div>
+</body>
+</html>
