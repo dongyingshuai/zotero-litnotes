@@ -15,6 +15,7 @@ async function startup({ id, version, rootURI }) {
 	let scope = { Zotero, Services, DOMParser, setTimeout, clearTimeout };
 	Services.scriptloader.loadSubScriptWithOptions('chrome://litnotes/content/store.js', { target: scope, ignoreCache: true });
 	Services.scriptloader.loadSubScriptWithOptions('chrome://litnotes/content/ui.js', { target: scope, ignoreCache: true });
+	Services.scriptloader.loadSubScriptWithOptions('chrome://litnotes/content/listedit.js', { target: scope, ignoreCache: true });
 	LitNotes = scope.LitNotes;
 	Zotero.LitNotes = LitNotes;
 	await LitNotes.store.init();

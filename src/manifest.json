@@ -1,7 +1,7 @@
 {
 	"manifest_version": 2,
 	"name": "文献备注表",
-	"version": "1.1.1",
+	"version": "1.1.5",
 	"description": "像 Excel 一样给每篇文献写备注，用文件夹整理，一眼想起文章讲了什么。",
 	"author": "Yingshuai Dong",
 	"icons": {
