@@ -15,6 +15,7 @@ LitNotes.ui = {
 			hidden: false,
 			zoteroPersist: ['width', 'hidden', 'sortDirection'],
 			dataProvider: item => LitNotes.store.get(item.id).replace(/\n+/g, '  '),
+			renderCell: (...args) => LitNotes.listEdit.renderCell(...args),
 		});
 		this._section = Zotero.ItemPaneManager.registerSection({
 			paneID: 'litnotes-remark',
@@ -33,12 +34,26 @@ LitNotes.ui = {
 			},
 			onRender: ({ body, item }) => this._bodies.get(body)?.show(item),
 		});
+		this._tabObserver = Zotero.Notifier.registerObserver(
+			{ notify: event => event == 'select' && this._updateLayout() }, ['tab'], 'litnotes-tab'
+		);
 		this._offChange = LitNotes.store.onChange(() => {
 			for (let pane of this._bodies.values()) pane.refresh();
 		});
 	},
 
+	// Zotero leaves the right-hand pane of a PDF tab open when a plugin's tab is selected next.
+	// Hide it by style only, so that Zotero's own state is untouched and PDF tabs look as before.
+	_updateLayout() {
+		for (let win of Zotero.getMainWindows()) {
+			win.document.documentElement.toggleAttribute(
+				'litnotes-tab', win.Zotero_Tabs?.selectedType == this.TAB
+			);
+		}
+	},
+
 	async destroy() {
+		Zotero.Notifier.unregisterObserver(this._tabObserver);
 		this._offChange?.();
 		await Promise.all([...this._bodies.values()].map(pane => pane.commit()));
 		for (let win of Zotero.getMainWindows()) await this.removeFromWindow(win);
@@ -143,6 +158,21 @@ LitNotes.ui = {
 			item.addEventListener('command', () => this.open(win));
 			doc.getElementById('menu_ToolsPopup')?.append(item);
 		}
+		if (!doc.getElementById('litnotes-style')) {
+			let style = doc.createElement('style');
+			style.id = 'litnotes-style';
+			style.textContent = ['#zotero-context-pane', '#zotero-context-splitter', '#zotero-context-splitter-stacked']
+				.map(id => `:root[litnotes-tab] ${id}`).join(',') + '{display:none !important}'
+				+ '.litnotes-cell{cursor:text}'
+				+ '.row:hover .litnotes-cell:empty::after{content:"双击写备注";opacity:.45}'
+				+ '.litnotes-list-editor{position:fixed;z-index:1000;box-sizing:border-box;margin:0;'
+				+ 'resize:none;color:FieldText;background:Field;border:2px solid #4072e5;'
+				+ 'border-radius:4px;outline:none;box-shadow:0 4px 16px rgba(0,0,0,.2)}'
+				+ '.litnotes-list-editor::placeholder{white-space:nowrap;overflow:hidden;opacity:.55}';
+			doc.documentElement.append(style);
+		}
+		this._patchTabsMenu(win);
+		LitNotes.listEdit.attach(win);
 		let views = win.ZoteroPane?.libraryViews;
 		if (views) {
 			for (let view of views) this.addToolbarButton(win, view);
@@ -150,6 +180,50 @@ LitNotes.ui = {
 		else {
 			this.addToolbarButton(win);
 		}
+	},
+
+	// Zotero's list of open tabs expects every tab to belong to an item, and stops at the first one
+	// that doesn't, hiding all tabs after it. While that list is being built (synchronously),
+	// give it an icon for our tab.
+	_patchTabsMenu(win) {
+		let owner, name;
+		if (win.Zotero_Tabs?.tabsMenuPanel?.refreshList) {
+			owner = win.Zotero_Tabs.tabsMenuPanel; // Zotero 8+
+			name = 'refreshList';
+		}
+		else {
+			owner = win.Zotero_Tabs;
+			name = 'refreshTabsMenuList'; // Zotero 7
+		}
+		let original = owner?.[name];
+		if (typeof original != 'function' || original.litnotes) return;
+		let wasOwn = Object.hasOwn(owner, name);
+		let hasTab = () => this._findTab(win);
+		let patched = function (...args) {
+			if (!hasTab()) return original.apply(this, args);
+			let ownGet = Object.getOwnPropertyDescriptor(Zotero.Items, 'get');
+			let get = Zotero.Items.get;
+			Zotero.Items.get = function (id) {
+				return id === undefined ? { getItemTypeIconName: () => 'note' } : get.apply(this, arguments);
+			};
+			try {
+				return original.apply(this, args);
+			}
+			finally {
+				if (ownGet) Object.defineProperty(Zotero.Items, 'get', ownGet);
+				else delete Zotero.Items.get;
+			}
+		};
+		patched.litnotes = () => {
+			if (wasOwn) owner[name] = original;
+			else delete owner[name];
+		};
+		owner[name] = patched;
+	},
+
+	_unpatchTabsMenu(win) {
+		win.Zotero_Tabs?.tabsMenuPanel?.refreshList?.litnotes?.();
+		win.Zotero_Tabs?.refreshTabsMenuList?.litnotes?.();
 	},
 
 	addToolbarButton(win, libraryView) {
@@ -170,6 +244,7 @@ LitNotes.ui = {
 
 	async removeFromWindow(win) {
 		let doc = win.document;
+		let listEdit = LitNotes.listEdit.detach(win); // first, as the window may be closing
 		for (let [body, pane] of this._bodies) {
 			if (body.ownerDocument == doc) pane.commit();
 		}
@@ -178,6 +253,10 @@ LitNotes.ui = {
 			await this._frame(win)?.contentWindow?.LitTable?.commit();
 			win.Zotero_Tabs.close(tab.id);
 		}
+		await listEdit;
+		this._unpatchTabsMenu(win);
+		doc.documentElement.removeAttribute('litnotes-tab');
+		doc.getElementById('litnotes-style')?.remove();
 		doc.getElementById('litnotes-menuitem')?.remove();
 		for (let el of doc.querySelectorAll('.litnotes-button')) el.remove();
 		doc.querySelector('[href="litnotes.ftl"]')?.remove();

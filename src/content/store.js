@@ -224,9 +224,16 @@ LitNotes.store = {
 		return out;
 	},
 
+	// Ethereal Style keeps its reading progress in a software item called "Addon Item". It isn't a
+	// paper, so leave it out of the table (the item itself must stay, or that data is lost).
+	_isPluginStorage(item) {
+		return item.itemType == 'computerProgram' && item.getField('title').trim() == 'Addon Item';
+	},
+
 	async rows(libraryID) {
 		await Zotero.Libraries.get(libraryID).waitForDataLoad('item');
-		let items = (await Zotero.Items.getAll(libraryID, true, false)).filter(item => item.isRegularItem());
+		let items = (await Zotero.Items.getAll(libraryID, true, false))
+			.filter(item => item.isRegularItem() && !this._isPluginStorage(item));
 		return items.map((item) => {
 			let field = (name) => {
 				try {

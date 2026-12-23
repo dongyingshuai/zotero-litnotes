@@ -7,7 +7,7 @@ const CHUNK = 120;
 const COLS = [
 	{ key: 'num', label: '', width: 44, fixed: true },
 	{ key: 'title', label: '标题', width: 300 },
-	{ key: 'note', label: '备注', width: 420, grow: true },
+	{ key: 'note', label: '备注', width: 200, grow: true },
 	{ key: 'cat', label: '文件夹', width: 130 },
 	{ key: 'author', label: '作者', width: 110 },
 	{ key: 'year', label: '年份', width: 60 },
@@ -400,7 +400,8 @@ function rowMenu(row, x, y) {
 
 function applyWidths() {
 	let cols = COLS.map((col) => {
-		let width = view.widths[col.key] || col.width;
+		let width = (!col.grow && view.widths[col.key]) || col.width;
+		// 备注 takes whatever space the other columns leave
 		return col.grow ? `minmax(${width}px, 1fr)` : width + 'px';
 	});
 	$('scroll').style.setProperty('--cols', cols.join(' '));
@@ -422,6 +423,7 @@ function renderHead() {
 			renderHead();
 			refresh();
 		});
+		if (col.grow) return cell;
 		let grip = el('span', 'grip');
 		grip.title = '';
 		grip.addEventListener('click', event => event.stopPropagation());
@@ -456,8 +458,8 @@ function buildRow(row) {
 
 	let title = el('div', 'cell title');
 	let text = el('div', 't', row.title);
-	text.title = row.title + '\n（点击在文库中定位）';
-	text.addEventListener('click', () => ui.showInLibrary(window, row.id));
+	text.title = row.title + (row.file ? '\n（点击打开全文）' : '\n（没有全文，点击在文库中定位）');
+	text.addEventListener('click', () => (row.file ? ui.openFile : ui.showInLibrary).call(ui, window, row.id));
 	title.append(text);
 	if (row.file) {
 		let open = el('button', 'open');
