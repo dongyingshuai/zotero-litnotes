@@ -1,0 +1,19 @@
+{
+	"addons": {
+		"litnotes@yingshuai.zotero": {
+			"updates": [
+				{
+					"version": "1.1.1",
+					"update_link": "https://raw.githubusercontent.com/dongyingshuai/zotero-litnotes/main/macOS/litnotes-macOS.xpi",
+					"update_hash": "sha256:4c83c56c564b5fabb79858f8a59f10da18270a3d5a19abe960f840e04440b078",
+					"applications": {
+						"zotero": {
+							"strict_min_version": "6.999",
+							"strict_max_version": "11.*"
+						}
+					}
+				}
+			]
+		}
+	}
+}
